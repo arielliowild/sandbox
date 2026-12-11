@@ -1,0 +1,38 @@
+[
+  {
+    "id": "SYN-001",
+    "category": "sql-injection",
+    "cwe": "CWE-89",
+    "severity": "high",
+    "location": "examples/user_lookup.py:12",
+    "unsafe_pattern": "A query is assembled by concatenating untrusted input into SQL.",
+    "remediation": "Use parameterized queries and validate inputs according to their expected type."
+  },
+  {
+    "id": "SYN-002",
+    "category": "hardcoded-credential",
+    "cwe": "CWE-798",
+    "severity": "high",
+    "location": "examples/settings.py:4",
+    "unsafe_pattern": "A credential-like value is embedded directly in source code (synthetic placeholder only).",
+    "remediation": "Load secrets from an approved secret manager and rotate exposed credentials."
+  },
+  {
+    "id": "SYN-003",
+    "category": "improper-certificate-validation",
+    "cwe": "CWE-295",
+    "severity": "medium",
+    "location": "examples/http_client.py:21",
+    "unsafe_pattern": "TLS peer certificate verification is disabled.",
+    "remediation": "Keep certificate verification enabled and configure trusted certificates correctly."
+  },
+  {
+    "id": "SYN-004",
+    "category": "path-traversal",
+    "cwe": "CWE-22",
+    "severity": "high",
+    "location": "examples/file_preview.py:18",
+    "unsafe_pattern": "A file path is formed from untrusted input without constraining it to an approved directory.",
+    "remediation": "Resolve paths against a fixed base directory and reject paths that escape it."
+  }
+]
