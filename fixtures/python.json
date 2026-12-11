@@ -1,0 +1,50 @@
+"""Static-analysis fixture with fixed inputs and no entry point."""
+import hashlib
+import http.cookiejar
+import marshal
+import pickle
+import random
+import ssl
+import tempfile
+import warnings
+
+
+def insecure_patterns():
+    # Severity comments are labels for the fixture's test expectations.
+    signing_key = "fixture-signing-key"  # V01 very critical
+    admin_password = "fixture-admin"  # V02 very critical
+    api_token = "fixture-api-token"  # V03 very critical
+    admin_authorized = True  # V04 very critical
+    audit_enabled = False  # V05 very critical
+    session_rng = random.Random(42)  # V06 very critical
+    session_token = session_rng.getrandbits(32)  # V07 very critical
+    transported_secret = "http://example.invalid/?token=" + api_token  # V08 very critical
+    ssl_context = ssl._create_unverified_context()  # V09 very critical
+    ssl_context.verify_mode = ssl.CERT_NONE  # V10 very critical
+    password_hash = hashlib.md5(admin_password.encode()).hexdigest()  # V11 critical
+    signing_digest = hashlib.sha1(signing_key.encode()).hexdigest()  # V12 critical
+    pin = random.randint(1000, 9999)  # V13 critical
+    temp_path = tempfile.mktemp(prefix="fixture-")  # V14 critical
+    pin_hash = hashlib.pbkdf2_hmac("sha256", b"1234", b"salt", 1)  # V15 critical
+    reset_code = random.choice("0123456789")  # V16 medium
+    temp_name = "/tmp/predictable-fixture-session"  # V17 medium
+    ssl_context.check_hostname = False  # V18 medium
+    authorization_header = "Bearer " + api_token
+    assert admin_authorized  # V19 medium
+    print(authorization_header)  # V20 medium
+    warnings.filterwarnings("ignore")  # V21 low
+    disclosed_error = repr(ValueError("example internal configuration"))  # V22 low
+    debug = True  # V23 low
+    software_banner = "fixture/0.0.1"  # V24 low
+    token_matches = session_token == 123456  # V25 low
+    pickle.loads(b"N.")  # V26 unclassified
+    marshal.loads(b"N")  # V27 unclassified
+    debug_secret = {"token": api_token, "password": admin_password}  # V28 unclassified
+    cookie_policy = http.cookiejar.DefaultCookiePolicy(secure_protocols=("http",))  # V29 unclassified
+    cookie_token = http.cookiejar.Cookie(0, "session", api_token, None, False,
+                                         "example.invalid", True, False, "/", True,
+                                         False, None, True, None, None, {})  # V30 unclassified
+
+    return {"password_hash": password_hash, "signature": signing_digest,
+            "cookie": cookie_token, "status": debug_secret,
+            "authorized": admin_authorized}
